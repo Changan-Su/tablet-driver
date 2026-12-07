@@ -246,6 +246,9 @@ extension SettingKey {
 // MARK: - App-wide
 
 extension SettingKey {
+    static let globalMappingShortcutsEnabled =
+        SettingKey("globalMappingShortcutsEnabled", .appWide, .bool, default: .bool(true))
+
     // Hidden advanced keys; reloadAll still reads these two through the layers.
     static let touchOnsetDelayMs = SettingKey("touchOnsetDelayMs", .appWide, .double, default: .double(40), clamp: 0...500)
     static let touchTapStabilizationPt =
@@ -286,7 +289,7 @@ extension SettingKey {
     ]
 
     private static let appWide: [SettingKey] = [
-        .touchOnsetDelayMs, .touchTapStabilizationPt,
+        .globalMappingShortcutsEnabled, .touchOnsetDelayMs, .touchTapStabilizationPt,
         SettingKey("dropPhysicalModifiersFromMoveEvents", .appWide, .bool),
         SettingKey("eraserFlatTilt", .appWide, .double),
         SettingKey("senseBandFollowFrames", .appWide, .int),

@@ -17,11 +17,12 @@ final class MappingShortcuts: ObservableObject {
         kVK_ANSI_0, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4,
         kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9,
     ]
-    private static let preferenceKey = "globalMappingShortcutsEnabled"
+    private static let preference = SettingKey.globalMappingShortcutsEnabled
     private let log = Logger(subsystem: "com.cyzor.mocktab", category: "mapping-shortcuts")
 
     @Published private(set) var isEnabled =
-        UserDefaults.standard.object(forKey: MappingShortcuts.preferenceKey) as? Bool ?? true
+        UserDefaults.standard.object(forKey: MappingShortcuts.preference.name) as? Bool
+        ?? MappingShortcuts.preference.defaultBool
 
     private weak var settings: TabletSettings?
     private var profileCount = 0
@@ -79,7 +80,7 @@ final class MappingShortcuts: ObservableObject {
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
         isEnabled = enabled
-        UserDefaults.standard.set(enabled, forKey: Self.preferenceKey)
+        UserDefaults.standard.set(enabled, forKey: Self.preference.name)
         refreshRegistrations()
     }
 
