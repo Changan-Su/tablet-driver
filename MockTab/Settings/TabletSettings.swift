@@ -482,10 +482,7 @@ final class TabletSettings: ObservableObject {
     /// list position, for comparing against `DisplayInfo.listIndex`.
     var displayIndex: Int {
         guard targetDisplayIndex > 0 else { return targetDisplayIndex }
-        var count: UInt32 = 0
-        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return targetDisplayIndex }
-        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
-        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return targetDisplayIndex }
+        let ids = Self.activeDisplayIDs()
         let id = DisplayMapper.specificDisplay(index: targetDisplayIndex, uuid: targetDisplayUUID, in: ids)
         return ids.firstIndex(of: id).map { $0 + 1 } ?? targetDisplayIndex
     }
@@ -493,16 +490,37 @@ final class TabletSettings: ObservableObject {
     /// Selects a mode, or a display by list position, recording a display's UUID.
     func selectDisplay(index: Int) {
         if index > 0 {
-            var count: UInt32 = 0
-            var ids = [CGDirectDisplayID]()
-            if CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 {
-                ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
-                if CGGetActiveDisplayList(count, &ids, &count) != .success { ids = [] }
-            }
-            let uuid = index <= ids.count ? CalibrationKey.uuidString(for: ids[index - 1]) : ""
-            targetDisplayUUID = CalibrationKey.isReliable(uuid) ? uuid : ""
+            targetDisplayUUID = Self.displayUUID(for: index, in: Self.activeDisplayIDs())
         }
         targetDisplayIndex = index
+    }
+
+    /// Changes the live target only. Reapplying a profile restores its saved
+    /// target, and the current crop and tablet orientation follow to each screen.
+    func temporarilySelectNextDisplay() {
+        let ids = Self.activeDisplayIDs()
+        guard ids.count > 1 else { return }
+        let current = DisplayMapper.specificDisplay(index: targetDisplayIndex, uuid: targetDisplayUUID, in: ids)
+        let currentOffset = ids.firstIndex(of: current) ?? 0
+        let nextIndex = (currentOffset + 1) % ids.count + 1
+        let wasLoading = isLoading
+        isLoading = true
+        defer { isLoading = wasLoading }
+        displayTarget = DisplayTarget(index: nextIndex, uuid: Self.displayUUID(for: nextIndex, in: ids))
+    }
+
+    private static func activeDisplayIDs() -> [CGDirectDisplayID] {
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return [] }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return [] }
+        return Array(ids.prefix(Int(count)))
+    }
+
+    private static func displayUUID(for index: Int, in ids: [CGDirectDisplayID]) -> String {
+        guard ids.indices.contains(index - 1) else { return "" }
+        let uuid = CalibrationKey.uuidString(for: ids[index - 1])
+        return CalibrationKey.isReliable(uuid) ? uuid : ""
     }
 
     /// Finds this tablet's own screen when it's a pen display; set on connect.

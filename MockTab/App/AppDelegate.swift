@@ -117,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = SettingsWindowManager.shared.settings
         AppMenuController.shared.setup(settings: settings)
         UIStateLog.watch(TabletManager.shared)
+        MappingShortcuts.shared.start()
         TabletManager.shared.start()
         AppWatcher.shared.start()
         UpdateController.shared.start()
@@ -163,6 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        MappingShortcuts.shared.stop()
         // Install on Quit: the helper waits for this process to exit.
         UpdateController.shared.installIfStaged()
         // Release every held button, key, and modifier, and tell apps the pen

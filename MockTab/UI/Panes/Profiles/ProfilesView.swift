@@ -14,6 +14,7 @@ struct ProfilesView: View {
     @ObservedObject var settings: TabletSettings
     @ObservedObject var tabletManager: TabletManager
     @ObservedObject var registry: DeviceRegistry
+    @ObservedObject private var mappingShortcuts = MappingShortcuts.shared
     let instanceKey: DeviceInstanceKey?
     /// Model axis of the bound unit — spec/catalog lookups key on this.
     private var productID: Int? { instanceKey?.productID }
@@ -72,6 +73,13 @@ struct ProfilesView: View {
                 createRow
             } header: {
                 Text("New Profile").appFont(.headline)
+            }
+            Section {
+                Toggle("Enable global mapping shortcuts", isOn: Binding(
+                    get: { mappingShortcuts.isEnabled }, set: mappingShortcuts.setEnabled
+                ))
+            } footer: {
+                Text("⌃⌥1–9 activate profiles in list order. ⌃⌥0 temporarily moves the current mapping to the next display.")
             }
             Section {
                 ConfigurationSummaryView(

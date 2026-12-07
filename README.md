@@ -70,10 +70,19 @@ If a permission has no effect, remove MockTab from the list and add it again. Mo
 - Touch to scroll, zoom, rotate, and click, when available.
 - Test input in a live scratchpad.
 - Import and export profiles.
+- Use global shortcuts to activate profiles and move a mapping between displays.
 - Hide the Dock icon and run from the menu bar.
 - Connect tablets across different generations at the same time.
 - Low-latency pen performance.
 - One self-contained, signed, and notarized app, with no background services or launchers.
+
+***
+
+## Global mapping shortcuts
+
+While MockTab is running, **Control–Option–1** through **Control–Option–9** activate the active tablet's first nine profiles in list order. **Control–Option–0** temporarily moves its current mapping to the next connected display, preserving the screen region and tablet orientation. Reactivate a profile to return to its saved target.
+
+Turn these shortcuts off in **Profiles**.
 
 ***
 

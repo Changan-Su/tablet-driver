@@ -217,6 +217,10 @@ If another tablet driver (such as the official Wacom driver) runs at the same ti
 
 A profile keeps its own versions of tablet settings: active area, pressure curve, button assignments, and display mapping. A new profile follows the tablet's own settings and stores only what you change while it's active. Switching profiles applies its settings immediately.
 
+## Global Mapping Shortcuts
+
+Press **⌃⌥1** through **⌃⌥9** to activate the active tablet's first nine profiles in list order from any app. With two or more displays, **⌃⌥0** temporarily moves the mapping to the next screen and keeps the current screen area and tablet orientation. Activate a profile again to return to its saved screen. The **Profiles** pane has a switch to turn these shortcuts off.
+
 ## Creating and Renaming
 
 Click **Create Profile** to start a new profile. Double-click a profile name to rename it, or right-click a profile for more choices. Hold **⌥** while you open that menu to delete every profile for this tablet; **⌘Z** brings them back.
